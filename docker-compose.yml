@@ -1,0 +1,16 @@
+services:
+    database:
+        image: "bitnami/mongodb:8.0"
+        environment:
+            - MONGODB_ADVERTISED_HOSTNAME=127.0.0.1
+            - MONGODB_REPLICA_SET_MODE=primary
+            - MONGODB_ROOT_USER=CTrade
+            - MONGODB_ROOT_PASSWORD=ctrade
+            - MONGODB_REPLICA_SET_KEY=replicasetskey123
+        ports:
+            - "27027:27017"
+        volumes:
+            - "mongo-db:/bitnami/mongodb"
+
+volumes:
+    mongo-db:

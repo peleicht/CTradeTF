@@ -1,0 +1,9 @@
+enum ERoles {
+	USER = "USER",
+	SELLER = "SELLER",
+	MODERATOR = "MODERATOR",
+	ADMIN = "ADMIN",
+	BANK_PAYOUTS_ENABLED = "BANK_PAYOUTS_ENABLED"
+}
+
+export default ERoles;

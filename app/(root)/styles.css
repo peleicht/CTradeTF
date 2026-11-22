@@ -1,0 +1,31 @@
+/* top waves */
+.custom-shape-divider-top-1712393555 {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	line-height: 0;
+}
+.custom-shape-divider-top-1712393555 svg {
+	position: relative;
+	display: block;
+	width: calc(100% + 1.3px);
+	height: 100%;
+}
+.custom-shape-divider-top-1712393555 .shape-fill {
+	fill: #b7c5c3a9;
+}
+
+/* middle waves */
+.spacer {
+	aspect-ratio: 900/300;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: cover;
+}
+.light .waves {
+	background-image: url("../resources/waves.svg");
+}
+.dark .waves {
+	background-image: url("../resources/dark_waves.svg");
+}

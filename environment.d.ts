@@ -1,0 +1,62 @@
+namespace NodeJS {
+	interface ProcessEnv {
+		NODE_ENV: "development" | "production";
+
+		NEXT_PUBLIC_DOMAIN: string;
+		NEXT_PUBLIC_NOTIFICATION_DOMAIN: string;
+		NEXT_PUBLIC_USE_HTTPS: "0" | "1";
+		PRICE_UPDATE_DOMAIN: string;
+
+		VERCEL_PROJECT_NAME: string;
+
+		STEAM_API_KEY: string;
+		BP_API_KEY: string;
+		JWT_SECRET: string;
+		WEBSOCKET_SECRET: string;
+		BOT_SECRET: string;
+		BOT_IPS: string;
+		CRON_SECRET: string;
+		VERCEL_TOKEN: string;
+		BLOB_READ_WRITE_TOKEN: string;
+		GEMINI_API_KEY: string;
+
+		PRICER_URL: string;
+		PRICER_API_KEY: string;
+
+		DB_CONNECTION_STRING: string;
+
+		BLOB_STORAGE_ID: string;
+
+		STRIPE_SECRET_KEY: string;
+		STRIPE_WEBHOOK_ORDER_SECRET: string;
+		STRIPE_WEBHOOK_CHARGE_SECRET: string;
+		STRIPE_WEBHOOK_IDENTITY_SECRET: string;
+
+		PAYPAL_CLIENT_ID: string;
+		PAYPAL_CLIENT_SECRET: string;
+		PAYPAL_WEBHOOK_ID: string;
+
+		UNIWIRE_PROFILE_ID: string;
+		UNIWIRE_CALLBACK_TOKEN: string;
+		UNIWIRE_API_KEY: string;
+		UNIWIRE_API_SECRET: string;
+		UNIWIRE_APPROVE_PAYOUT_API_KEY: string;
+		UNIWIRE_APPROVE_PAYOUT_SECRET: string;
+
+		KRAKEN_PUBLIC_KEY: string;
+		KRAKEN_PRIVATE_KEY: string;
+
+		COINBASE_API_KEY_ID: string;
+		COINBASE_API_KEY: string;
+		COINBASE_WALLET_SECRET: string;
+
+		EMAIL_USER: string;
+		EMAIL_PASS: string;
+
+		MAINTENANCE: "0" | "1";
+		WHITELIST_ENABLED: "0" | "1";
+		NEXT_PUBLIC_LOGINS_DISABLED: "0" | "1";
+
+		UNLIMITED_KEY_ENDS: string;
+	}
+}

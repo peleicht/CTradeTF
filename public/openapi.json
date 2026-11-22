@@ -1,0 +1,1813 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CTrade API Documentation",
+    "description": "Requires an API key to access the endpoints, which can be obtained from the settings. Send the key in the Authorization header as `Bearer ${KEY}`.\n\t\t\t\nThe openapi.json file can be found at http://localhost:3000/openapi.json.\n\t\t\t\nRate limit is 30 requests per minute. All prices are in cents.",
+    "version": "1.0.0"
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization"
+      }
+    },
+    "responses": {
+      "EmptySuccess": {
+        "description": "Success.",
+        "content": {
+          "application/json": {
+            "example": null
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Bad request. The request payload is invalid.",
+        "content": {
+          "application/json": {
+            "example": {
+              "error": "Validation error."
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "Internal server error. Something went wrong on the server side.",
+        "content": {
+          "application/json": {
+            "example": {
+              "error": "Internal Server Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "BuyBody": {
+        "type": "object",
+        "properties": {
+          "specific_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "expected_price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "expected_price"
+              ]
+            }
+          },
+          "generic_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "max_price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "sku",
+                "amount",
+                "max_price"
+              ]
+            }
+          },
+          "auto_withdraw": {
+            "type": "boolean"
+          },
+          "indempotency_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "specific_items",
+          "generic_items"
+        ]
+      },
+      "BuyResponse": {
+        "type": "object",
+        "properties": {
+          "bought_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "full_name": {
+                  "type": "string"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "item": {
+                  "$ref": "#/components/schemas/ItemTraits"
+                },
+                "cents": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "missing_items": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "expected_price": {
+                      "type": "number"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    },
+                    "max_price": {
+                      "type": "number"
+                    }
+                  },
+                  "example": {
+                    "sku": "string",
+                    "amount": 0,
+                    "max_price": 0
+                  }
+                }
+              ]
+            }
+          },
+          "order_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bought_items",
+          "missing_items",
+          "order_id"
+        ]
+      },
+      "PriceUpdates": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "item_id": {
+                  "type": "string"
+                },
+                "cents": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "item_id",
+                "cents"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "cents": {
+                  "type": "number"
+                },
+                "pricing_group": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "sku",
+                "cents"
+              ]
+            }
+          ]
+        },
+        "maxItems": 200
+      },
+      "PriceUpdateResponse": {
+        "type": "object",
+        "description": "The ids of items that were updated and the updates that failed with error reasons.",
+        "properties": {
+          "updated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "failed": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "item_id": {
+                          "type": "string"
+                        },
+                        "cents": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "item_id",
+                        "cents"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "cents": {
+                          "type": "number"
+                        },
+                        "pricing_group": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "sku",
+                        "cents"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "updated",
+          "failed"
+        ]
+      },
+      "UserListings": {
+        "type": "object",
+        "properties": {
+          "listings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemDisplay"
+            }
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "last_group": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "listings",
+          "more"
+        ]
+      },
+      "ItemCountByPrice": {
+        "type": "object",
+        "properties": {
+          "cents": {
+            "type": "number"
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "cents",
+          "count"
+        ]
+      },
+      "ListingSummaryResponse": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ItemCountByPrice"
+        }
+      },
+      "ListingDetailsResponse": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "cents": {
+              "type": "number"
+            },
+            "item": {
+              "$ref": "#/components/schemas/ItemTraits"
+            }
+          },
+          "required": [
+            "cents",
+            "item"
+          ]
+        }
+      },
+      "UserInfo": {
+        "type": "object",
+        "properties": {
+          "steam_id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "avatar_small": {
+            "type": "string"
+          },
+          "avatar_large": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "number"
+          },
+          "bans": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ban_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "ban_expires": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "steam_id",
+          "username",
+          "avatar_small",
+          "avatar_large",
+          "created_at",
+          "bans"
+        ]
+      },
+      "PersonalUserInfo": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "type": "number"
+          },
+          "trade_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shelf_space": {
+            "type": "number"
+          },
+          "ban_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "ban_expires": {
+            "type": "number",
+            "nullable": true
+          },
+          "has_not_withdrawn_items": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "unread_support_tickets": {
+            "type": "string",
+            "nullable": true
+          },
+          "steam_id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "avatar_small": {
+            "type": "string"
+          },
+          "avatar_large": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "number"
+          },
+          "bans": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "steam_id",
+          "username",
+          "avatar_small",
+          "avatar_large",
+          "created_at",
+          "bans",
+          "balance",
+          "emails",
+          "roles",
+          "shelf_space"
+        ]
+      },
+      "BotResponse": {
+        "type": "object",
+        "properties": {
+          "bot_id": {
+            "type": "number"
+          },
+          "steam_id": {
+            "type": "string"
+          },
+          "trade_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bot_id",
+          "steam_id",
+          "trade_url"
+        ]
+      },
+      "WithdrawBody": {
+        "type": "object",
+        "properties": {
+          "item_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "item_ids"
+        ]
+      },
+      "WithdrawResponse": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "trade_id": {
+              "type": "string",
+              "nullable": true
+            },
+            "failure_reason": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        }
+      },
+      "InitPayoutBody": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "paypal"
+                ]
+              },
+              "email": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "method",
+              "email",
+              "amount"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "crypto"
+                ]
+              },
+              "amount": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "USDC"
+                ]
+              },
+              "network": {
+                "type": "string",
+                "enum": [
+                  "BASE"
+                ]
+              },
+              "address": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "method",
+              "amount",
+              "currency",
+              "network",
+              "address"
+            ]
+          }
+        ]
+      },
+      "PayoutStatus": {
+        "type": "integer",
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "description": "0=PENDING, 2=CANCELLED, 3=FAILED, 4=UNDER_CONSTRUCTION, 5=SENT, 6=SENDING."
+      },
+      "PayoutDisplay": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "steam_id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "fee": {
+            "type": "number"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "paypal",
+              "crypto"
+            ]
+          },
+          "timestamp": {
+            "type": "number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PayoutStatus"
+          },
+          "info": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "paypal_email": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "paypal_email"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "crypto_currency": {
+                    "type": "string"
+                  },
+                  "crypto_network": {
+                    "type": "string"
+                  },
+                  "crypto_address": {
+                    "type": "string"
+                  },
+                  "converted_currency_estimate": {
+                    "type": "number"
+                  },
+                  "fee_estimate": {
+                    "type": "number"
+                  },
+                  "tx_hash": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "crypto_currency",
+                  "crypto_network",
+                  "crypto_address"
+                ]
+              }
+            ]
+          },
+          "locked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "steam_id",
+          "amount",
+          "fee",
+          "method",
+          "timestamp",
+          "status"
+        ]
+      },
+      "PayoutListResponse": {
+        "type": "object",
+        "properties": {
+          "payouts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutDisplay"
+            }
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "payouts",
+          "more"
+        ]
+      },
+      "ItemDisplay": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "cents": {
+            "type": "number"
+          },
+          "img": {
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ItemTraits"
+          },
+          "count": {
+            "type": "number"
+          },
+          "all_traits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemTraits"
+            }
+          },
+          "pricing_group": {
+            "type": "number"
+          },
+          "pending": {
+            "type": "string"
+          },
+          "last_price_update": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "cents",
+          "img",
+          "item"
+        ]
+      },
+      "BaseItem": {
+        "type": "object",
+        "properties": {
+          "steam_id": {
+            "type": "string"
+          },
+          "cents": {
+            "type": "number"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ItemTraits"
+          }
+        },
+        "required": [
+          "steam_id",
+          "cents",
+          "item"
+        ]
+      },
+      "ItemTraits": {
+        "type": "object",
+        "properties": {
+          "def_index": {
+            "type": "number"
+          },
+          "quality": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "craftable": {
+            "type": "boolean"
+          },
+          "killstreak": {
+            "type": "number"
+          },
+          "killstreak_sheen": {
+            "type": "number"
+          },
+          "killstreaker": {
+            "type": "number"
+          },
+          "australium": {
+            "type": "boolean"
+          },
+          "festivized": {
+            "type": "boolean"
+          },
+          "unusual": {
+            "type": "number"
+          },
+          "texture": {
+            "type": "number"
+          },
+          "wear": {
+            "type": "number"
+          },
+          "strange": {
+            "type": "boolean"
+          },
+          "tradable": {
+            "type": "boolean"
+          },
+          "paint": {
+            "type": "number"
+          },
+          "spells": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "strange_parts": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "usable": {
+            "type": "boolean"
+          },
+          "max_uses": {
+            "type": "number"
+          },
+          "remaining_uses": {
+            "type": "number"
+          },
+          "item_number": {
+            "type": "number"
+          },
+          "target_def_index": {
+            "type": "number"
+          },
+          "input_items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "output_item": {
+            "type": "object",
+            "properties": {
+              "def_index": {
+                "type": "number"
+              },
+              "quality": {
+                "type": "number"
+              },
+              "item": {
+                "type": "object"
+              }
+            }
+          },
+          "type": {
+            "type": "string"
+          },
+          "needs_the": {
+            "type": "boolean"
+          },
+          "never_tradable": {
+            "type": "boolean"
+          },
+          "img": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "def_index",
+          "quality",
+          "name",
+          "id",
+          "img"
+        ]
+      },
+      "PurchasesSearchResult": {
+        "type": "object",
+        "properties": {
+          "sales": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "buyer": {
+                  "type": "string"
+                },
+                "cents": {
+                  "type": "number"
+                },
+                "auto_withdraw": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "number"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "sku": {
+                        "type": "string"
+                      },
+                      "price_per_item": {
+                        "type": "number"
+                      },
+                      "ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "item": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "img": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "from_promo": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "sku",
+                      "price_per_item",
+                      "ids",
+                      "item"
+                    ]
+                  }
+                },
+                "payment": {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string"
+                    },
+                    "from_balance": {
+                      "type": "number"
+                    },
+                    "keys": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "from_balance"
+                  ]
+                },
+                "promo_codes": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "extra_items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "sku": {
+                            "type": "string"
+                          },
+                          "max_price": {
+                            "type": "number"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "sku"
+                        ]
+                      }
+                    },
+                    "discount": {
+                      "type": "number"
+                    },
+                    "one_time_use": {
+                      "type": "boolean"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "description"
+                  ]
+                },
+                "trade_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "buyer",
+                "cents",
+                "timestamp",
+                "items",
+                "payment"
+              ]
+            }
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sales",
+          "more"
+        ]
+      },
+      "SalesSearchResult": {
+        "type": "object",
+        "properties": {
+          "sales": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cents": {
+                  "type": "number"
+                },
+                "fee": {
+                  "type": "number"
+                },
+                "timestamp": {
+                  "type": "number"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "sku": {
+                        "type": "string"
+                      },
+                      "price_per_item": {
+                        "type": "number"
+                      },
+                      "fee_per_item": {
+                        "type": "number"
+                      },
+                      "ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "item": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "img": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "sku",
+                      "price_per_item",
+                      "fee_per_item",
+                      "ids",
+                      "item"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "cents",
+                "fee",
+                "timestamp",
+                "items"
+              ]
+            }
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sales",
+          "more"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "http://localhost:3000/api",
+      "description": "Server"
+    }
+  ],
+  "paths": {
+    "/buy": {
+      "post": {
+        "summary": "Buy items",
+        "operationId": "buy",
+        "description": "Buys the specified items using your balance. Can only buy items that have been listed for at least one hour. Keys (sku 5021;6) can always be bought regardless of when they were last re-priced.\n",
+        "requestBody": {
+          "description": "Array of specific (by item id) or generic (by sku) items to buy. Requires you to provide the expected price to buy at, in case the price has changed since you last checked.\n",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuyBody"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Buy"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/history/purchases": {
+      "get": {
+        "summary": "Get your purchase history",
+        "operationId": "getPurchases",
+        "description": "Get your purchase history",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sku",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The sku of the item"
+          },
+          {
+            "in": "query",
+            "name": "timestamp",
+            "schema": {
+              "type": "number"
+            },
+            "description": "Only get purchases after this timestamp"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "number"
+            },
+            "description": "The page number"
+          }
+        ],
+        "tags": [
+          "History"
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchasesSearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/history/sales": {
+      "get": {
+        "summary": "Get your sales history",
+        "operationId": "getSales",
+        "description": "Get your sales history",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sku",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The sku of the item"
+          },
+          {
+            "in": "query",
+            "name": "timestamp",
+            "schema": {
+              "type": "number"
+            },
+            "description": "Only get sales after this timestamp"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "number"
+            },
+            "description": "The page number"
+          }
+        ],
+        "tags": [
+          "History"
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesSearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/listings/{sku}": {
+      "get": {
+        "summary": "Get listing summary for an item, grouped by price.",
+        "operationId": "getListingSummary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sku",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "SKU of the item"
+          }
+        ],
+        "tags": [
+          "Listings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingSummaryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/listings/details/{sku}": {
+      "get": {
+        "summary": "Get individual listings for an item, sorted ascending by price.",
+        "operationId": "getListingDetails",
+        "parameters": [
+          {
+            "name": "sku",
+            "description": "SKU of the item",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            },
+            "description": "Maximum number of listings to return per page. Defaults to 100. Maximum is 200."
+          }
+        ],
+        "tags": [
+          "Listings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingDetailsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/listings/user/{steam_id}": {
+      "get": {
+        "summary": "Retrieve listings for a specific user",
+        "operationId": "getUserListings",
+        "description": "Returns listings for the given user. Unavailable if the user has chosen to hide their name on listings.\n",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "steam_id",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "The steam_id of the user"
+          },
+          {
+            "in": "query",
+            "name": "last_group",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "The last_group value of the previous request, for paging."
+          }
+        ],
+        "tags": [
+          "Listings"
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserListings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "description": "User not found, or their listings are hidden."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/listings/user": {
+      "get": {
+        "summary": "Retrieve listings for yourself, including unpriced listings",
+        "operationId": "getMyListings",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "last_group",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "The last_group value of the previous request, for paging."
+          }
+        ],
+        "tags": [
+          "Listings"
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserListings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/price": {
+      "post": {
+        "summary": "Update the prices of items",
+        "operationId": "updatePrices",
+        "description": "Update prices by item id or sku. Max updates with one request is 200. Set price to 0 to remove listing. Can only update each item once every 6 hours (delist is always possible). Keys (sku 5021;6) can always be re-priced.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceUpdates"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prices"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully updated prices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceUpdateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/user/{steam_id}": {
+      "get": {
+        "summary": "Retrieve user info about a specific user",
+        "operationId": "getUserInfo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "steam_id",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "The steam_id of the user"
+          }
+        ],
+        "tags": [
+          "Users"
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/user/bots": {
+      "get": {
+        "summary": "Retrieve info of all CTrade bots",
+        "operationId": "getBots",
+        "tags": [
+          "Users"
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BotResponse"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/user/deposit/bot": {
+      "get": {
+        "summary": "Gets a bot to deposit items to.",
+        "operationId": "getDepositBot",
+        "description": "Gets a bot to deposit items to, choosing a bot with a lot of free space.",
+        "tags": [
+          "Users"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/user/payouts/{id}": {
+      "get": {
+        "summary": "Get one payout",
+        "operationId": "getPayout",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Payout id."
+          }
+        ],
+        "tags": [
+          "Payouts"
+        ],
+        "responses": {
+          "200": {
+            "description": "Payout found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutDisplay"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/user/payouts": {
+      "delete": {
+        "summary": "Cancel one pending payout",
+        "operationId": "cancelPayout",
+        "description": "A payout that is not pending or locked cannot be cancelled.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Payout id."
+          }
+        ],
+        "tags": [
+          "Payouts"
+        ],
+        "responses": {
+          "200": {
+            "description": "Payout canceled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutDisplay"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      },
+      "get": {
+        "summary": "Get your payouts",
+        "operationId": "getPayouts",
+        "description": "Returns your payouts as a paginated list, optionally filtered by methods and status values.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "number"
+            },
+            "description": "Page index (default 0)."
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "number"
+            },
+            "description": "Page size (default 50, max 100)."
+          },
+          {
+            "in": "query",
+            "name": "methods",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated payout methods (paypal,crypto)."
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated payout status numbers (0=PENDING, 2=CANCELLED, 3=FAILED, 4=UNDER_CONSTRUCTION, 5=SENT, 6=SENDING)."
+          }
+        ],
+        "tags": [
+          "Payouts"
+        ],
+        "responses": {
+          "200": {
+            "description": "Payout data returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      },
+      "post": {
+        "summary": "Initiate a payout",
+        "operationId": "initiatePayout",
+        "description": "Creates a payout from your account balance and attempts to send it immediately. Standard fees apply. PayPal: 2% fee. You have to use an email address added to your account in the settings. Crypto: 1% fee. Currently only USDC on BASE is supported.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitPayoutBody"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Payouts"
+        ],
+        "responses": {
+          "200": {
+            "description": "Payout initiated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutDisplay"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/user": {
+      "get": {
+        "summary": "Retrieve user info about yourself",
+        "operationId": "getMyUserInfo",
+        "tags": [
+          "Users"
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalUserInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/user/withdraw": {
+      "post": {
+        "summary": "Withdraw items from your site inventory",
+        "operationId": "withdrawItems",
+        "requestBody": {
+          "description": "Array of item ids to withdraw.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawBody"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Users"
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithdrawResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    }
+  },
+  "tags": []
+}

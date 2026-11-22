@@ -1,0 +1,68 @@
+{
+	"crons": [
+		{
+			"path": "/api/private/service/crons/expire",
+			"schedule": "*/10 * * * *"
+		},
+		{
+			"path": "/api/private/service/crons/cleanup",
+			"schedule": "0 12 * * *"
+		},
+		{
+			"path": "/api/private/service/crons/finished-sales",
+			"schedule": "0 12 * * *"
+		},
+		{
+			"path": "/api/private/service/crons/unset-old-pending-items",
+			"schedule": "0 */2 * * *"
+		},
+		{
+			"path": "/api/private/service/crons/update-keys",
+			"schedule": "0 12 * * *"
+		},
+		{
+			"path": "/api/private/service/crons/key-price-update",
+			"schedule": "0 12 * * *"
+		},
+		{
+			"path": "/api/private/service/crons/payout",
+			"schedule": "0 * * * *"
+		},
+		{
+			"path": "/api/private/service/crons/ban-expire",
+			"schedule": "0 12 * * *"
+		},
+		{
+			"path": "/api/private/service/crons/randomize-item-sort",
+			"schedule": "*/30 * * * *"
+		},
+		{
+			"path": "/api/private/service/crons/email-confirmation-expire",
+			"schedule": "0 12 * * *"
+		},
+		{
+			"path": "/api/private/service/crons/automatic-payout",
+			"schedule": "50 20 * * *"
+		},
+		{
+			"path": "/api/private/service/crons/automatic-payout-keys",
+			"schedule": "0 * * * *"
+		},
+		{
+			"path": "/api/private/service/crons/retry-get-user-data",
+			"schedule": "0 */2 * * *"
+		},
+		{
+			"path": "/api/private/service/crons/paypal-bank-transfers",
+			"schedule": "0/10 * * * *"
+		},
+		{
+			"path": "/api/private/service/crons/stripe-bank-transfer",
+			"schedule": "0 */4 * * *"
+		},
+		{
+			"path": "/api/private/service/crons/kraken-coinbase-transfer",
+			"schedule": "0/30 * * * *"
+		}
+	]
+}

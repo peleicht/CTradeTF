@@ -1,0 +1,12 @@
+/* make sidebar tabs vertical */
+.scrollbar-hide {
+	display: flex;
+	flex-direction: column;
+}
+
+/* make sidebar tabs horizontal above md breakpoint */
+@media (min-width: 640px) {
+	.scrollbar-hide {
+		flex-direction: row;
+	}
+}
