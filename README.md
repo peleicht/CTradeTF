@@ -192,3 +192,7 @@ The callback loads that user or creates one, refreshes the persona name and avat
 
 ### Paint and spell images
 Pretty paint and spell icon images live in `/public`, if you ever find yourself in need.
+
+# License
+
+MIT
